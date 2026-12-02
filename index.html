@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>For Kylie 💜</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;1,9..144,400;1,9..144,600&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#2a1650; --soft:#6b4fa0; --lilac:#e9ddff; --white:#fff;
+  --serif:'Fraunces',Georgia,serif; --sans:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;
+  --c1:250,246,255; --c2:226,208,255; --lc:110,60,190;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--sans);color:var(--ink);min-height:100vh;background:#f4edff;-webkit-text-size-adjust:100%}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid #a47bff;outline-offset:3px}
+
+/* background: color shifts with scroll (set by JS) */
+#bg{position:fixed;inset:0;z-index:0;background:linear-gradient(165deg,rgb(var(--c1)),rgb(var(--c2)))}
+#letters{position:fixed;inset:0;z-index:1;pointer-events:none;overflow:hidden}
+#letters span{position:absolute;font-family:var(--sans);font-weight:700;color:rgba(var(--lc),.5);white-space:nowrap;user-select:none}
+
+/* password gate */
+#gate{position:fixed;inset:0;z-index:20;display:grid;place-items:center;padding:24px;transition:opacity .8s ease,visibility .8s}
+#gate.gone{opacity:0;visibility:hidden}
+.gate-card{width:min(420px,100%);text-align:center;background:rgba(255,255,255,.82);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:28px;padding:40px 28px 32px;box-shadow:0 20px 60px rgba(80,40,150,.25)}
+.gate-card h1{font-family:var(--serif);font-weight:600;font-style:italic;font-size:2rem;line-height:1.15;margin-bottom:10px}
+.gate-card p{color:var(--soft);margin-bottom:22px}
+.gate-card input{width:100%;padding:15px 18px;border-radius:16px;border:2px solid #d8c7ff;background:#fff;font:inherit;font-size:1.05rem;text-align:center;color:var(--ink);letter-spacing:.08em}
+.gate-card input:focus{border-color:#8b5cf6;outline:none}
+.gate-card .go{margin-top:14px;width:100%;padding:14px;border-radius:16px;background:linear-gradient(135deg,#8b5cf6,#6d3fd1);color:#fff;font-weight:700;font-size:1.05rem;box-shadow:0 8px 20px rgba(109,63,209,.35)}
+.gate-card .go:active{transform:scale(.98)}
+#hint{min-height:1.4em;margin-top:16px;color:#7a3fc4;font-weight:600;font-size:.95rem}
+.shake{animation:shake .45s}
+@keyframes shake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
+
+/* main */
+#main{display:none;position:relative;z-index:5}
+#main.show{display:block;animation:rise 1s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.wrap{max-width:1020px;margin:0 auto;padding:0 18px}
+
+.hero{padding:clamp(56px,12vh,120px) 0 34px;text-align:center}
+.hero h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,9vw,5.2rem);line-height:1.02;letter-spacing:-.02em}
+.hero .hi{font-family:var(--serif);font-style:italic;font-size:clamp(1.1rem,3.4vw,1.45rem);color:var(--soft);margin-top:12px}
+.note{max-width:640px;margin:32px auto 0;background:rgba(255,255,255,.78);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:26px;padding:28px 26px;box-shadow:0 14px 40px rgba(80,40,150,.16);text-align:left;line-height:1.7;font-size:1.05rem}
+.note p+p{margin-top:14px}
+.note .sig{font-family:var(--serif);font-style:italic;color:var(--soft)}
+
+.intro{max-width:640px;margin:26px auto 0;text-align:center;font-family:var(--serif);font-size:1.2rem;line-height:1.6;color:var(--ink)}
+.intro p+p{margin-top:6px;font-style:italic;color:var(--soft)}
+
+/* folders */
+.folders{padding:46px 0 30px;display:grid;gap:22px}
+.folder{background:rgba(255,255,255,.8);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border-radius:28px;box-shadow:0 14px 40px rgba(80,40,150,.18);overflow:hidden}
+.folder-btn{display:flex;align-items:center;gap:18px;width:100%;padding:22px 24px;text-align:left}
+.folder-btn svg{flex:none;width:64px;height:54px;transition:transform .35s}
+.folder.open .folder-btn svg .lid{transform:rotate(-14deg) translateY(-2px)}
+.folder-btn svg .lid{transform-origin:6px 16px;transition:transform .35s}
+.folder-btn b{display:block;font-family:var(--serif);font-weight:600;font-size:1.55rem;line-height:1.1}
+.folder-btn small{display:block;margin-top:5px;color:var(--soft);font-size:.95rem}
+.chev{margin-left:auto;font-size:1.4rem;color:var(--soft);transition:transform .35s}
+.folder.open .chev{transform:rotate(180deg)}
+.panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s ease}
+.folder.open .panel{grid-template-rows:1fr}
+.panel>div{overflow:hidden}
+.panel-in{padding:6px 18px 26px}
+.msg{background:linear-gradient(135deg,#f3eaff,#fff);border:1.5px solid #e2d2ff;border-radius:20px;padding:20px 22px;margin:0 0 22px;line-height:1.7;font-family:var(--serif);font-size:1.08rem}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:16px 14px}
+@media(min-width:760px){.grid{grid-template-columns:repeat(3,1fr);gap:22px 20px}.panel-in{padding:6px 28px 32px}}
+figure{display:flex;flex-direction:column;gap:10px}
+.frame{position:relative;display:block;width:100%;aspect-ratio:9/16;border-radius:18px;overflow:hidden;background:#2a1650;box-shadow:0 8px 24px rgba(60,30,120,.28);border:4px solid #fff}
+.frame .blur{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(22px) brightness(.8);transform:scale(1.1)}
+.frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.frame:hover img{transform:scale(1.015)}
+.frame img{transition:transform .4s}
+.play{position:absolute;left:50%;top:50%;width:58px;height:58px;margin:-29px 0 0 -29px;border-radius:50%;background:rgba(255,255,255,.88);display:grid;place-items:center;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.play::after{content:"";margin-left:5px;border-left:18px solid #6d3fd1;border-top:11px solid transparent;border-bottom:11px solid transparent}
+figcaption{font-size:.98rem;line-height:1.5;padding:0 4px;text-align:center;min-height:1.4em}
+
+/* verse */
+.verse{margin:30px 0 0;padding:70px 0 90px;text-align:center;color:#f1e8ff}
+.verse blockquote{max-width:620px;margin:0 auto;font-family:var(--serif);font-style:italic;font-size:clamp(1.2rem,3.6vw,1.6rem);line-height:1.65}
+.verse cite{display:block;margin-top:18px;font-style:normal;font-family:var(--sans);font-weight:700;letter-spacing:.04em;color:#cdb6ff}
+
+/* lightbox */
+#lb{position:fixed;inset:0;z-index:50;background:rgba(16,6,36,.94);display:none;flex-direction:column;align-items:center;justify-content:center;padding:16px}
+#lb.on{display:flex}
+#lb .stage{flex:1;min-height:0;width:100%;display:grid;place-items:center}
+#lb img,#lb video{max-width:100%;max-height:100%;border-radius:12px;object-fit:contain}
+#lb .cap{color:#fff;text-align:center;max-width:640px;padding:12px 44px 6px;line-height:1.5;min-height:2.6em}
+.lb-btn{position:absolute;width:48px;height:48px;border-radius:50%;background:rgba(255,255,255,.16);color:#fff;font-size:1.5rem;display:grid;place-items:center}
+.lb-btn:hover{background:rgba(255,255,255,.3)}
+#lbx{top:max(14px,env(safe-area-inset-top));right:14px}
+#lbp{left:10px;top:50%}#lbn{right:10px;top:50%}
+
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bg"></div>
+<div id="letters" aria-hidden="true"></div>
+
+<!-- PASSWORD PAGE -->
+<section id="gate">
+  <form class="gate-card" id="gateForm" autocomplete="off">
+    <h1>Hey you, one little thing first</h1>
+    <p>This page is just for one person. What's the password?</p>
+    <input id="pw" type="password" placeholder="Type it here" aria-label="Password" autocapitalize="off" autocorrect="off" spellcheck="false">
+    <button class="go" type="submit">Open</button>
+    <div id="hint" aria-live="polite"></div>
+  </form>
+</section>
+
+<!-- MAIN PAGE -->
+<main id="main">
+  <div class="wrap">
+    <header class="hero">
+      <h1>For my Kylie</h1>
+      <p class="hi">heyyy❤️</p>
+      <div class="note">
+        <p>Hope all is well and that you're still doing good. I wanted you to have something that's only yours: a little corner of the internet where your best moments get to live.</p>
+        <p>You've got a way of making ordinary days feel brighter, and I hope you never stop being exactly who you are. Whatever today looks like, I hope it's gentle on you and that something in here makes you smile.</p>
+        <p class="sig">Yours, Junior</p>
+      </div>
+      <div class="intro">
+        <p>I made this to be your own personal web gallery, where you can view yours and my favourite pictures and videos.</p>
+        <p>I hope you like this.</p>
+      </div>
+    </header>
+
+    <section class="folders" id="folders"></section>
+  </div>
+
+  <footer class="verse">
+    <div class="wrap">
+      <blockquote>
+        Love is patient and is kind; love doesn't envy. Love doesn't brag, is not proud, doesn't behave itself inappropriately, doesn't seek its own way, is not provoked, takes no account of evil; doesn't rejoice in unrighteousness, but rejoices with the truth; bears all things, believes all things, hopes all things, endures all things. Love never fails.
+        <cite>1 Corinthians 13:4–8</cite>
+      </blockquote>
+    </div>
+  </footer>
+</main>
+
+<!-- LIGHTBOX -->
+<div id="lb" role="dialog" aria-modal="true" aria-label="Enlarged media">
+  <button class="lb-btn" id="lbx" aria-label="Close">✕</button>
+  <button class="lb-btn" id="lbp" aria-label="Previous">‹</button>
+  <button class="lb-btn" id="lbn" aria-label="Next">›</button>
+  <div class="stage" id="stage"></div>
+  <div class="cap" id="cap"></div>
+</div>
+
+<script>
+(function(){
+  var PASSWORD='jaylie';
+
+  function getSrc(m){return 'media/'+m.n+(m.t==='v'?'.mp4':'.jpg')}
+  function getPoster(m){return 'media/'+m.n+'-poster.jpg'}
+
+
+  /* ---------- media, in order ---------- */
+  var ZOO=[
+    {n:4,  t:'i', c:'🌿✨'},
+    {n:5,  t:'i', c:"this has to be my favourite of the aquarium it's so iconic, can i have it as my wallpaper?🥹"},
+    {n:6,  t:'i', c:'ahhh im in love with this🥹'},
+    {n:7,  t:'i', c:'remember when we almost used the exit as an entrance😹'},
+    {n:8,  t:'i', c:'😝💜'},
+    {n:9,  t:'i', c:'u looked so happy and i loved it❤️'},
+    {n:10, t:'i', c:'🐠💙'},
+    {n:11, t:'i', c:'🌸📸'},
+    {n:12, t:'i', c:"remember when we saw this guy and thought he was staring at us and he wasn't lol😹😹"}
+  ];
+  var GOOD=[
+    {n:13, t:'v', c:'i love your hair in this 🥹🙈'},
+    {n:14, t:'v', c:'okay i know i said i love your hair in the other one but damn this also won my heart, you look so cute i could bite you come here😋❤️🥹'},
+    {n:15, t:'v', c:'i have no words but wow, wow, wow, you are a TREASURE my dear❤️'},
+    {n:16, t:'v', c:'oh my daaaaays!!🥹'},
+    {n:17, t:'v', c:'aww highschool era, trust me when i say that you looked so good when u were in that uniform🥹❤️'},
+    {n:18, t:'v', c:"how could i forget this, i really love how you look with the wig and i always think about this look everyday icl🙈❤️ i hope to see it again in the future ahh you're that girl that you think you are."},
+    {n:19, t:'i', c:'i love how hot you look when u look like this, acting like the toughest person out there but you are as sweet as pie🥹', ext:'jpeg'},
+    {n:20, t:'v', c:'💜✨'},
+    {n:21, t:'v', c:'🥰😊'},
+    {n:22, t:'v', c:'i really wanna see this hairstyle making a comeback, i like it🥹'},
+    {n:23, t:'v', c:'im glad that you sent me this yesterday🙈❤️'}
+  ];
+  ZOO.forEach(function(m){m.ext='jpeg'});
+  GOOD.forEach(function(m){if(m.t==='v')m.ext='mp4';else m.ext='jpeg'});
+
+  var FOLDERS=[
+    {id:'zoo', title:'Day at the Zoo', sub:'Tap to open', items:ZOO,
+     msg:"I really enjoyed spending time with you on Tuesday, and I hope we go on many, many more dates as the years go by. I hope we get to travel to other provinces, other countries, and even have a nice and beautiful wedding one day."},
+    {id:'good', title:'The Good Days', sub:'Tap to open', items:GOOD,
+     msg:"These are some of my favourite pics and vids to view every day. I even have a folder on my phone, remember? I can show you if you want to see it again, so you can see what's in it lol 🥹"}
+  ];
+
+  /* ---------- background letters ---------- */
+  var TOK=['k','j+k','t','tkm'];
+  var lettersEl=document.getElementById('letters');
+  function drawLetters(){
+    lettersEl.innerHTML='';
+    var w=window.innerWidth,h=window.innerHeight,cell=62;
+    var cols=Math.ceil(w/cell),rows=Math.ceil(h/cell),i=0;
+    for(var r=0;r<rows;r++)for(var c=0;c<cols;c++){
+      var s=document.createElement('span');
+      s.textContent=TOK[Math.floor(Math.random()*TOK.length)]; i++;
+      s.style.left=(c*cell+Math.random()*(cell-26))+'px';
+      s.style.top=(r*cell+Math.random()*(cell-18))+'px';
+      s.style.fontSize=(11+Math.random()*4)+'px';
+      s.style.transform='rotate('+(Math.random()*50-25)+'deg)';
+      lettersEl.appendChild(s);
+    }
+  }
+  drawLetters();
+  var rt;window.addEventListener('resize',function(){clearTimeout(rt);rt=setTimeout(drawLetters,200)});
+
+  /* purple + white that gets darker as you scroll */
+  var root=document.documentElement;
+  function mix(a,b,t){return a.map(function(v,i){return Math.round(v+(b[i]-v)*t)})}
+  function shade(){
+    var max=document.documentElement.scrollHeight-window.innerHeight;
+    var p=max>0?Math.min(1,Math.max(0,window.scrollY/max)):0;
+    root.style.setProperty('--c1',mix([250,246,255],[34,14,72],p).join(','));
+    root.style.setProperty('--c2',mix([226,208,255],[88,40,152],p).join(','));
+    root.style.setProperty('--lc',mix([110,60,190],[222,206,255],Math.min(1,p*1.4)).join(','));
+  }
+  window.addEventListener('scroll',shade,{passive:true});
+  window.addEventListener('resize',shade);
+  shade();
+
+  /* ---------- gate ---------- */
+  var gate=document.getElementById('gate'),form=document.getElementById('gateForm'),
+      pw=document.getElementById('pw'),hint=document.getElementById('hint'),main=document.getElementById('main');
+  form.addEventListener('submit',function(e){
+    e.preventDefault();
+    if(pw.value.trim().toLowerCase()===PASSWORD){
+      gate.classList.add('gone');
+      main.classList.add('show');
+      window.scrollTo(0,0);shade();
+      setTimeout(function(){gate.style.display='none'},900);
+    }else{
+      hint.textContent='Not quite 💜 Hint: Junior + Kylie, combined into one name.';
+      form.classList.remove('shake');void form.offsetWidth;form.classList.add('shake');
+      pw.select();
+    }
+  });
+  pw.focus();
+
+  /* ---------- build folders ---------- */
+  var all={};
+  var host=document.getElementById('folders');
+  var folderSvg='<svg viewBox="0 0 64 54" aria-hidden="true"><path d="M4 12a6 6 0 0 1 6-6h14l6 7h24a6 6 0 0 1 6 6v27a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#b89cf5"/><g class="lid"><path d="M4 22a6 6 0 0 1 6-6h44a6 6 0 0 1 6 6v22a6 6 0 0 1-6 6H10a6 6 0 0 1-6-6z" fill="#8b5cf6"/></g></svg>';
+  FOLDERS.forEach(function(f){
+    all[f.id]=f.items;
+    var sec=document.createElement('div');sec.className='folder';
+    var html='<button class="folder-btn" aria-expanded="false" aria-controls="p-'+f.id+'">'+folderSvg+
+      '<span><b>'+f.title+'</b><small>'+f.items.length+' memories · '+f.sub+'</small></span><span class="chev">⌄</span></button>'+
+      '<div class="panel" id="p-'+f.id+'"><div><div class="panel-in"><p class="msg">'+f.msg+'</p><div class="grid">';
+    f.items.forEach(function(m,i){
+      var src=getSrc(m), thumb=m.t==='v'?getPoster(m):src;
+      html+='<figure><button class="frame" data-f="'+f.id+'" data-i="'+i+'" aria-label="Open enlarged">'+
+        '<span class="blur" style="background-image:url(\''+thumb+'\')"></span>'+
+        '<img src="'+thumb+'" alt="" loading="lazy" decoding="async">'+
+        (m.t==='v'?'<span class="play"></span>':'')+'</button><figcaption>'+m.c+'</figcaption></figure>';
+    });
+    html+='</div></div></div></div>';
+    sec.innerHTML=html;host.appendChild(sec);
+    var btn=sec.querySelector('.folder-btn');
+    btn.addEventListener('click',function(){
+      var open=sec.classList.toggle('open');
+      btn.setAttribute('aria-expanded',open);
+      setTimeout(shade,600);
+    });
+  });
+
+  /* ---------- lightbox (original files, full quality) ---------- */
+  var lb=document.getElementById('lb'),stage=document.getElementById('stage'),cap=document.getElementById('cap');
+  var cur={f:null,i:0};
+  function show(){
+    var m=all[cur.f][cur.i];
+    stage.innerHTML='';
+    var src=getSrc(m),el;
+    if(m.t==='v'){el=document.createElement('video');el.src=src;el.controls=true;el.autoplay=true;el.playsInline=true;el.preload='auto';el.poster=getPoster(m)}
+    else{el=document.createElement('img');el.src=src;el.alt=''}
+    stage.appendChild(el);cap.textContent=m.c;
+  }
+  function openLb(f,i){cur.f=f;cur.i=i;lb.classList.add('on');document.body.style.overflow='hidden';show()}
+  function closeLb(){lb.classList.remove('on');stage.innerHTML='';document.body.style.overflow=''}
+  function step(d){var n=all[cur.f].length;cur.i=(cur.i+d+n)%n;show()}
+  host.addEventListener('click',function(e){
+    var b=e.target.closest('.frame');if(b)openLb(b.dataset.f,+b.dataset.i);
+  });
+  document.getElementById('lbx').onclick=closeLb;
+  document.getElementById('lbp').onclick=function(){step(-1)};
+  document.getElementById('lbn').onclick=function(){step(1)};
+  lb.addEventListener('click',function(e){if(e.target===lb||e.target===stage)closeLb()});
+  document.addEventListener('keydown',function(e){
+    if(!lb.classList.contains('on'))return;
+    if(e.key==='Escape')closeLb();if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);
+  });
+  var sx=null;
+  lb.addEventListener('touchstart',function(e){sx=e.touches[0].clientX},{passive:true});
+  lb.addEventListener('touchend',function(e){
+    if(sx===null)return;var dx=e.changedTouches[0].clientX-sx;sx=null;
+    if(Math.abs(dx)>70&&e.target.tagName!=='VIDEO')step(dx<0?1:-1);
+  });
+})();
+</script>
+</body>
+</html>
